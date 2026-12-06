@@ -211,9 +211,9 @@
   
   <div id="hoverTooltip" class="hoverTooltip"></div>
 
-  <div id="search-container"><div class="hope-search"><button type="button" id="hopeMenu" title="Open navigation" aria-label="Open navigation" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 6h16M4 12h16M4 18h16'/></svg></button><input type="search" id="searchInput" placeholder="Search Mars, craters, rovers…" autocomplete="off" role="combobox" aria-label="Search Mars" aria-controls="searchResults" aria-autocomplete="list" aria-expanded="false"><button type="button" id="hopeSearch" title="Search" aria-label="Search" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='10.5' cy='10.5' r='6.5'/><path d='m16 16 4 4'/></svg></button><button type="button" id="hopeClear" title="Clear search" aria-label="Clear search" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m6 6 12 12M18 6 6 18'/></svg></button></div><div id="searchResults" role="listbox" class="search-results"></div></div>
+  <div id="search-container"><div class="hope-search"><button type="button" id="hopeMenu" title="Open navigation" aria-label="Open navigation" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 6h16M4 12h16M4 18h16'/></svg></button><input type="search" id="searchInput" placeholder="Search Mars..." autocomplete="off" role="combobox" aria-label="Search Mars" aria-controls="searchResults" aria-autocomplete="list" aria-expanded="false"><button type="button" id="hopeSearch" title="Search" aria-label="Search" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='10.5' cy='10.5' r='6.5'/><path d='m16 16 4 4'/></svg></button><button type="button" id="hopeClear" title="Clear search" aria-label="Clear search" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m6 6 12 12M18 6 6 18'/></svg></button></div><div id="searchResults" role="listbox" class="search-results"></div></div>
 <div class="hope-controls"><div class="hope-control"><button type="button" id="hopeHome" title="Reset view" aria-label="Reset view" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6'/></svg></button></div><div class="hope-control"><button type="button" id="hopePlus" title="Zoom in" aria-label="Zoom in" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button type="button" id="hopeMinus" title="Zoom out" aria-label="Zoom out" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button></div><div class="hope-control"><button type="button" id="hopeLayerButton" title="Map layers" aria-label="Map layers" aria-expanded="false" aria-controls="hopeLayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5'/></svg></button><button type="button" id="hopeMode" title="Toggle 2D / 3D" aria-label="Toggle 2D / 3D" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><ellipse cx='12' cy='12' rx='4' ry='9'/><path d='M3 12h18'/></svg></button></div></div>
-<section id="hopeLayers" class="hope-layers" hidden><h3>Map layers</h3><fieldset><legend>Base map</legend><label for="hopeBase">Imagery</label><select id="hopeBase"><option value="tiles">HOPE photographic map</option><option value="quadrangles">Quadrangles</option></select></fieldset><fieldset><legend>Scientific overlay</legend><label for="hopeOverlay">Overlay</label><select id="hopeOverlay"><option value="">None</option><option value="relief">Relief</option></select></fieldset><fieldset><legend>Exploration</legend><label><input id="hopeLabels" type="checkbox" checked>Place labels</label><label><input id="hopeMissions" type="checkbox" checked>Rover landing sites</label><label><input id="hopeRoutes" type="checkbox" checked>Recorded rover traverses</label><p class="hope-status" id="hopeRouteStatus" role="status">Checking route catalogue…</p></fieldset></section><div class="hope-credit">NYUAD / Emirates Mars Mission • Cesium</div>
+<section id="hopeLayers" class="hope-layers" hidden><h3>Map layers</h3><fieldset><legend>Base map</legend><label for="hopeBase">Imagery</label><select id="hopeBase"><option value="tiles">HOPE photographic map</option><option value="quadrangles">Quadrangles</option></select></fieldset><fieldset><legend>Scientific overlay</legend><label for="hopeOverlay">Overlay</label><select id="hopeOverlay"><option value="">None</option><option value="relief">Relief</option></select></fieldset><fieldset><legend>Exploration</legend><label><input id="hopeLabels" type="checkbox" checked>Place labels</label><label><input id="hopeMissions" type="checkbox" checked>Rover landing sites</label><label><input id="hopeRoutes" type="checkbox" checked>Recorded rover traverses</label><p class="hope-status" id="hopeRouteStatus" role="status">Checking route catalogue...</p></fieldset></section><div class="hope-credit">NYUAD / Emirates Mars Mission / Cesium</div>
 <div id="cesiumContainer"></div>
   <span onclick="openNav()" class="menu-btn">&#9776;</span>
 
@@ -239,7 +239,7 @@
   <!-- overlay -->
   <div id="infoSheet" class="sheet" aria-label="Site information" aria-hidden="true">
     <div class="sheet__handle" title="drag or click to expand"></div>
-    <button id="closeSheet" aria-label="Close">✕</button>
+    <button id="closeSheet" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="sheetContent"><!-- JS will inject .sheet__img and .sheet__text here --></div>
   </div>
 
@@ -395,7 +395,7 @@
         name: site.name,
         position: Cesium.Cartesian3.fromDegrees(site.lon, site.lat,0,marsEllipsoid),
         label: {
-          text: site.name,
+          text: site.name.normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
           font: font,
           fillColor: color,
           outlineColor: outlineCfg.color,
@@ -560,14 +560,14 @@ function repositionTooltip(entity) {
 function showTooltip(entity) {
   currentId = entity.id;
 
-  const blurb = entity.properties.blurb.getValue();
+  const blurb = String(entity.properties.blurb.getValue() || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   // take only first 80 chars, add ellipsis if longer
   const snippet = blurb.length > 80
-    ? blurb.substring(0, 80) + '…'
+    ? blurb.substring(0, 80) + '...'
     : blurb;
 
   tooltip.innerHTML = `
-    <h4>${entity.name}</h4>
+    <h4>${entity.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')}</h4>
     ${entity.properties.img.getValue() 
        ? `<img src="${entity.properties.img.getValue()}" alt="">` 
        : ''}
