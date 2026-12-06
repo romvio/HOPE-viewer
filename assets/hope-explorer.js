@@ -17,7 +17,7 @@ const science=[
 {match:/hellas/i,kind:"Impact basin",facts:[["Diameter","~2,300 km"],["Depth","~7 km"]],why:"Its exceptionally low elevation makes it useful for studying atmospheric circulation, dust and surface processes.",question:"How does the basin's topography influence the local climate?"},
 {match:/nili fossae/i,kind:"Fractured terrain",facts:[["Interest","Carbonates"],["Region","Isidis"]],why:"Mineral exposures offer evidence of past water-rock interactions.",question:"What conditions produced and preserved the carbonate-bearing rocks?"}
 ];
-export function initHopeExplorer({viewer,Cesium,marsEllipsoid,marsLabels,entityMap,switchImagery,toggleOverlay}){
+export function initHopeExplorer({viewer,Cesium,marsEllipsoid,marsLabels,entityMap,switchImagery,toggleOverlay,terrain}){
 const el=id=>document.getElementById(id);
 const sheet=el("infoSheet"), content=el("sheetContent"), input=el("searchInput"), results=el("searchResults"), layers=el("hopeLayers"), layerButton=el("hopeLayerButton"), status=el("hopeRouteStatus");
 const sites=new Map(marsLabels.map(s=>[s.name,s]));
@@ -26,9 +26,14 @@ viewer.dataSources.add(missionSource);viewer.dataSources.add(routeSource);
 let active=null,selected=-1,rows=[],routeCount=0;
 const routeInfo=new Map();
 const routeByEntity=new Map();
+const canClamp=Cesium.Entity.supportsPolylinesOnTerrain?.(viewer.scene)??false;
+const fallbackLines=[];
+const surfacePoint=(v,offset=0)=>Cesium.Cartesian3.fromDegrees(v[0],v[1],(terrain?.heightAt(v[0],v[1])??0)+offset,marsEllipsoid);
+function cameraClearance(){const p=viewer.camera.positionCartographic;return Math.max(100,p.height-(terrain?.heightAt(Cesium.Math.toDegrees(p.longitude),Cesium.Math.toDegrees(p.latitude))??0));}
+terrain?.onChange(()=>{for(const r of fallbackLines)r.entity.polyline.positions=r.line.map(v=>surfacePoint(v,50));});
 const routeCamera=viewer.scene.screenSpaceCameraController;
 function routeDetails(m){const r=routeInfo.get(m.id);if(!r)return '<p class="hope-note">Recorded route not available in the local catalogue.</p>';return factGrid([["Recorded coverage","Sol "+r.firstSol+" - "+r.lastSol],["Mapped length",(r.distance/1000).toFixed(2)+" km"]])+'<p class="hope-note">Partial archived route. Length is computed on the Mars sphere; gaps are not connected. Data: NASA/JPL-Caltech.</p><button class="hope-action hope-route-action" type="button" data-route="'+m.id+'">Explore recorded traverse</button>';}
-function focusRoute(id){const r=routeInfo.get(id);if(!r||!r.positions.length)return;el("hopeRoutes").checked=true;routeSource.show=true;routeCamera.minimumZoomDistance=1500;const sphere=Cesium.BoundingSphere.fromPoints(r.positions);viewer.camera.cancelFlight();viewer.camera.flyToBoundingSphere(sphere,{duration:1.6,offset:new Cesium.HeadingPitchRange(0,-Math.PI/2,Math.max(8000,sphere.radius*3.1))});}
+function focusRoute(id){const r=routeInfo.get(id);if(!r||!r.positions.length)return;el("hopeRoutes").checked=true;routeSource.show=true;routeCamera.minimumZoomDistance=1500;const sphere=Cesium.BoundingSphere.fromPoints(r.coordinates.map(v=>surfacePoint(v)));viewer.camera.cancelFlight();viewer.camera.flyToBoundingSphere(sphere,{duration:1.6,offset:new Cesium.HeadingPitchRange(0,-Math.PI/2,Math.max(8000,sphere.radius*3.1))});}
 
 function category(name){const n=clean(name);return science.find(s=>s.match.test(n))?.kind || (/crater/i.test(n)?"Impact crater":/mons|tholus|patera/i.test(n)?"Volcanic feature":/vallis|valles|chasma/i.test(n)?"Valley / canyon":/fossae/i.test(n)?"Tectonic troughs":/quadrangle/i.test(n)?"Quadrangle":"Martian landmark")}
 function coord(n,p,nm){return Math.abs(n).toFixed(3)+" deg "+(n>=0?p:nm)}
@@ -57,10 +62,10 @@ const mission=missions.find(m=>"hope-mission-"+m.id===entity.id);
 const site=mission?marsLabels.find(s=>clean(s.name).toLowerCase().includes(mission.site.toLowerCase().replace(" crater",""))):sites.get(entity.id);
 if(!mission&&!site)return;
 active={site,mission};render();content.scrollTop=0;sheet.classList.remove("sheet--expanded");sheet.classList.add("sheet--visible");sheet.setAttribute("aria-hidden","false");viewer.camera.cancelFlight();
-if(mission&&routeInfo.has(mission.id))focusRoute(mission.id);else viewer.flyTo(entity,{offset:new Cesium.HeadingPitchRange(0,-Math.PI/2,900000),duration:1.4});
+if(mission&&routeInfo.has(mission.id))focusRoute(mission.id);else if(terrain?.enabled&&viewer.scene.mode===Cesium.SceneMode.SCENE3D){const lon=mission?mission.lon:site.lon,lat=mission?mission.lat:site.lat;viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(surfacePoint([lon,lat]),1),{duration:1.4,offset:new Cesium.HeadingPitchRange(0,-Math.PI/4,750000)});}else viewer.flyTo(entity,{offset:new Cesium.HeadingPitchRange(0,-Math.PI/2,900000),duration:1.4});
 }
 for(const m of missions){
-const ent=missionSource.entities.add({id:"hope-mission-"+m.id,name:m.name,position:Cesium.Cartesian3.fromDegrees(m.lon,m.lat,0,marsEllipsoid),point:{pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{text:m.name+" / landing",font:"400 13px MarsFont",pixelOffset:new Cesium.Cartesian2(0,-16),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,12000000)}});
+const ent=missionSource.entities.add({id:"hope-mission-"+m.id,name:m.name,position:Cesium.Cartesian3.fromDegrees(m.lon,m.lat,0,marsEllipsoid),point:{heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,text:m.name+" / landing",font:"400 13px MarsFont",pixelOffset:new Cesium.Cartesian2(0,-16),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,12000000)}});
 entityMap[m.name]=ent;
 }
 function clearSearch(){input.value="";results.replaceChildren();selected=-1;rows=[];input.setAttribute("aria-expanded","false")}
@@ -78,8 +83,8 @@ el("hopeClear").onclick=()=>{clearSearch();input.focus()};
 el("hopeSearch").onclick=()=>{if(rows.length)pickRow(rows[Math.max(0,selected)]);else input.focus()};
 el("hopeMenu").onclick=()=>window.openNav?.();
 el("closeSheet").onclick=hideSheet;sheet.querySelector(".sheet__handle").onclick=()=>sheet.classList.toggle("sheet--expanded");
-el("hopePlus").onclick=()=>{const h=viewer.camera.positionCartographic.height;viewer.camera.zoomIn(Math.max(0,Math.min(h*.32,h-routeCamera.minimumZoomDistance)));};
-el("hopeMinus").onclick=()=>{const h=viewer.camera.positionCartographic.height;viewer.camera.zoomOut(Math.max(0,Math.min(20000000-h,h*.45)));};
+el("hopePlus").onclick=()=>{const h=cameraClearance();viewer.camera.zoomIn(Math.max(0,Math.min(h*.32,h-routeCamera.minimumZoomDistance)));};
+el("hopeMinus").onclick=()=>{const h=cameraClearance();viewer.camera.zoomOut(Math.max(0,Math.min(20000000-h,h*.45)));};
 el("hopeHome").onclick=()=>viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(-60,20,10000000,marsEllipsoid),orientation:{heading:0,pitch:-Math.PI/2,roll:0},duration:1.2});
 layerButton.onclick=()=>{layers.hidden=!layers.hidden;layerButton.setAttribute("aria-expanded",String(!layers.hidden))};
 el("hopeBase").onchange=e=>switchImagery(e.target.value);
@@ -117,23 +122,25 @@ async function loadRoutes(){
    const lines=f.geometry.type==="LineString"?[f.geometry.coordinates]:f.geometry.coordinates;
    for(const line of lines){
     if(!Array.isArray(line)||line.length<2||!line.every(v=>Array.isArray(v)&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90))continue;
-    const positions=line.map(v=>Cesium.Cartesian3.fromDegrees(v[0],v[1],15,marsEllipsoid));
+    const positions=line.map(v=>canClamp?Cesium.Cartesian3.fromDegrees(v[0],v[1],0,marsEllipsoid):surfacePoint(v,50));
     const first=p.sol??p.sol_start,last=p.sol??p.sol_end;
-    if(!routeInfo.has(m.id))routeInfo.set(m.id,{positions:[],distance:0,firstSol:Infinity,lastSol:-Infinity,count:0});
+    if(!routeInfo.has(m.id))routeInfo.set(m.id,{positions:[],coordinates:[],distance:0,firstSol:Infinity,lastSol:-Infinity,count:0});
     const info=routeInfo.get(m.id);
     for(const pos of positions)info.positions.push(pos);
+    for(const v of line)info.coordinates.push(v.slice(0,2));
     info.distance+=segmentDistance(line);info.count++;
     if(Number.isFinite(first))info.firstSol=Math.min(info.firstSol,first);
     if(Number.isFinite(last))info.lastSol=Math.max(info.lastSol,last);
     const id="hope-traverse-"+m.id+"-"+routeCount++;
     routeByEntity.set(id,{mission:m.id,label:m.name+" / "+(first===last?"Sol "+first:"Sols "+first+" - "+last)});
-    routeSource.entities.add({id,name:m.name+" recorded traverse",polyline:{positions,width:3,material:new Cesium.PolylineOutlineMaterialProperty({color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK.withAlpha(.75),outlineWidth:1}),arcType:Cesium.ArcType.GEODESIC,clampToGround:false}});
+    const routeEntity=routeSource.entities.add({id,name:m.name+" recorded traverse",polyline:{positions,width:3,material:new Cesium.PolylineOutlineMaterialProperty({color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK.withAlpha(.75),outlineWidth:1}),arcType:Cesium.ArcType.GEODESIC,clampToGround:canClamp}});
+    if(!canClamp)fallbackLines.push({entity:routeEntity,line});
    }
   }
   for(const [id,info] of routeInfo){
-   const m=missions.find(x=>x.id===id);const pos=info.positions[info.positions.length-1];const eid="hope-traverse-end-"+id;
+   const m=missions.find(x=>x.id===id);const last=info.coordinates[info.coordinates.length-1];const pos=Cesium.Cartesian3.fromDegrees(last[0],last[1],0,marsEllipsoid);const eid="hope-traverse-end-"+id;
    routeByEntity.set(eid,{mission:id,label:"Last position in archived data / Sol "+info.lastSol});
-   routeSource.entities.add({id:eid,name:m.name+" archived endpoint",position:pos,point:{pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{text:m.name+" / archived endpoint",font:"400 13px MarsFont",pixelOffset:new Cesium.Cartesian2(0,-15),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,100000)}});
+   routeSource.entities.add({id:eid,name:m.name+" archived endpoint",position:pos,point:{heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,text:m.name+" / archived endpoint",font:"400 13px MarsFont",pixelOffset:new Cesium.Cartesian2(0,-15),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,100000)}});
   }
   status.replaceChildren();
   if(!routeInfo.size){status.textContent="No archived traverse loaded.";return;}
