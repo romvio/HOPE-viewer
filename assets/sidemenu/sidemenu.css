@@ -85,3 +85,12 @@ body:has(.container) .container a{color:#e2af93;text-decoration:underline;text-u
 body:has(.container) .container footer{color:#ddd;border-top:1px solid #faf8f335}
 @media(max-height:450px){.overlay-content{top:8%}.overlay-content::before{margin-bottom:8px}.overlay-content a{font-size:24px;padding:6px 0}}
 @media(prefers-reduced-motion:reduce){.overlay,.overlay a{transition:none}}
+
+/* Dark translucent controls on every page, without font-dependent symbols. */
+.menu-btn{width:36px;height:36px;background:rgba(18,18,18,.53);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none;backdrop-filter:blur(8px);font-size:0;cursor:pointer}
+.menu-btn::before{content:"";width:18px;height:14px;box-sizing:border-box;border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 1.6px no-repeat}
+.menu-btn:hover{color:#fff;background:rgba(18,18,18,.75)}
+.overlay .closebtn{font-size:0;width:40px;height:40px;display:grid;place-items:center;box-sizing:border-box}
+.overlay .closebtn::before,.overlay .closebtn::after{content:"";position:absolute;width:20px;height:1.6px;background:currentColor;transform:rotate(45deg)}
+.overlay .closebtn::after{transform:rotate(-45deg)}
+@media(max-width:650px){.menu-btn{width:40px;height:40px}}
