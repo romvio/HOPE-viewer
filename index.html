@@ -525,109 +525,123 @@
     }
         
 const {showEntityInfo,hideSheet}=initHopeExplorer({viewer,Cesium,marsEllipsoid,marsLabels,entityMap,switchImagery,toggleOverlay});
-/*------------------------TOOLTIP--------------------------------------------------------------------------------------*/
-    // 1) grab the tooltip div
-    const tooltip       = document.getElementById('hoverTooltip');
-    let lastHovered   = null;
-    let isTooltipUp   = false;
-    let showTimeout   = null;
-    let hideTimeout   = null;
-    let currentEntityId = null;
-    let   currentId = null;
 
-    // helper to show
-// POSITION & CLAMP + FLIP
-function repositionTooltip(entity) {
-  const worldPos = entity.position.getValue(viewer.clock.currentTime);
-  const winPos   = Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, worldPos);
-  if (!winPos) return;
-  const tipW     = tooltip.offsetWidth;
-  const tipH     = tooltip.offsetHeight;
-  const margin   = 8;
+/* Editorial landmark hover preview */
+const tooltip = document.getElementById("hoverTooltip");
+let previewEntity = null, pendingEntity = null, showTimer, hideTimer;
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+const plainText = value => String(value ?? "")
+  .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/\s+/g, " ").trim();
 
-  let x = winPos.x - tipW / 2;
-  let y = winPos.y - tipH - margin;
-  if (y < 0) y = winPos.y + margin;
-
-  x = Math.min(Math.max(0, x), window.innerWidth  - tipW);
-  y = Math.min(Math.max(0, y), window.innerHeight - tipH);
-
-  tooltip.style.left = `${x}px`;
-  tooltip.style.top  = `${y}px`;
+function previewCategory(entity) {
+  const name = plainText(entity.name);
+  if (entity.properties?.importance?.getValue() === "quadrangle") return "Cartographic region";
+  if (/crater/i.test(name)) return "Impact crater";
+  if (/mons|tholus|patera/i.test(name)) return "Volcanic feature";
+  if (/fossae/i.test(name)) return "Tectonic troughs";
+  if (/vallis|valles|chasma/i.test(name)) return "Valley / canyon";
+  if (/planitia|planum/i.test(name)) return "Martian plain";
+  return "Martian landmark";
 }
-
-// SHOW
-function showTooltip(entity) {
-  currentId = entity.id;
-
-  const blurb = String(entity.properties.blurb.getValue() || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  // take only first 80 chars, add ellipsis if longer
-  const snippet = blurb.length > 80
-    ? blurb.substring(0, 80) + '...'
-    : blurb;
-
-  tooltip.innerHTML = `
-    <h4>${entity.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')}</h4>
-    ${entity.properties.img.getValue() 
-       ? `<img src="${entity.properties.img.getValue()}" alt="">` 
-       : ''}
-    <p>${snippet}</p>
-  `;
-
-  tooltip.style.display = 'block';
-  void tooltip.offsetWidth;   // force reflow for Firefox
-  repositionTooltip(entity);
-  tooltip.classList.add('visible');
+function previewExcerpt(value) {
+  const text = plainText(value);
+  if (text.length <= 125) return text;
+  const first = text.match(/^.{25,125}?[.!?](?=\s|$)/);
+  if (first) return first[0];
+  const short = text.slice(0, 122);
+  return short.slice(0, short.lastIndexOf(" ")) + "...";
 }
-
-// HIDE
-function hideTooltip() {
-  if (!tooltip.classList.contains('visible')) return;
-  tooltip.classList.remove('visible');
-  // once fade-out done, pull out of layout
-  tooltip.addEventListener('transitionend', function onEnd(e) {
-    if (e.propertyName === 'opacity' && !tooltip.classList.contains('visible')) {
-      tooltip.style.display = 'none';
-      tooltip.removeEventListener('transitionend', onEnd);
-      currentId = null;
-    }
-  });
+function hideTooltip(immediate = false) {
+  clearTimeout(showTimer);
+  pendingEntity = null;
+  clearTimeout(hideTimer);
+  const close = () => {
+    tooltip.classList.remove("visible");
+    tooltip.setAttribute("aria-hidden", "true");
+    const button = tooltip.querySelector("button");
+    if (button) button.tabIndex = -1;
+    previewEntity = null;
+  };
+  if (immediate) close();
+  else hideTimer = setTimeout(close, 240);
 }
-
-// 1) DRIVE FROM Cesium MOUSE_MOVE
+function positionPreview(entity, anchor) {
+  const world = entity.position?.getValue(viewer.clock.currentTime);
+  const point = world && Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, world);
+  const pos = anchor || point;
+  if (!pos) return false;
+  const w = tooltip.offsetWidth, h = tooltip.offsetHeight, pad = 12, gap = 14;
+  let x = pos.x + gap;
+  if (x + w > window.innerWidth - pad) x = pos.x - w - gap;
+  let y = pos.y - h - gap;
+  if (y < pad) y = pos.y + gap;
+  x = Math.max(pad, Math.min(x, window.innerWidth - w - pad));
+  y = Math.max(pad, Math.min(y, window.innerHeight - h - pad));
+  tooltip.style.left = x + "px";
+  tooltip.style.top = y + "px";
+  return true;
+}
+function showTooltip(entity, anchor) {
+  clearTimeout(hideTimer);
+  if (previewEntity === entity && tooltip.classList.contains("visible")) return;
+  previewEntity = entity;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "preview-link";
+  button.setAttribute("aria-label", "Explore " + plainText(entity.name));
+  const category = document.createElement("span");
+  category.className = "preview-category";
+  category.textContent = previewCategory(entity);
+  const title = document.createElement("h4");
+  title.textContent = plainText(entity.name);
+  const body = document.createElement("div");
+  body.className = "preview-body";
+  const summary = document.createElement("p");
+  summary.textContent = previewExcerpt(entity.properties?.blurb?.getValue()) || "Discover this location in the Atlas of Mars.";
+  body.append(summary);
+  const image = entity.properties?.img?.getValue();
+  if (image) {
+    const img = document.createElement("img");
+    img.src = image;
+    img.alt = "";
+    img.addEventListener("error", () => img.remove(), {once:true});
+    body.append(img);
+  }
+  const footer = document.createElement("span");
+  footer.className = "preview-footer";
+  footer.textContent = "Explore this site";
+  button.append(category, title, body, footer);
+  button.onclick = () => { hideTooltip(true); showEntityInfo(entity); };
+  tooltip.replaceChildren(button);
+  if (!positionPreview(entity, anchor)) { hideTooltip(true); return; }
+  tooltip.setAttribute("aria-hidden", "false");
+  tooltip.classList.add("visible");
+}
+tooltip.setAttribute("aria-hidden", "true");
 const hoverhandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
-hoverhandler.setInputAction(({ endPosition }) => {
-  const picked = viewer.scene.pick(endPosition);
-  const ent    = picked?.id;
-
-  if (ent?.properties?.isPOI) {
-    showTooltip(ent);
-  } else {
-    // only hide if pointer is not over the tooltip itself
-    if (!tooltip.matches(':hover')) {
-      hideTooltip();
-    }
-  }
+hoverhandler.setInputAction(({endPosition}) => {
+  if (!finePointer.matches) return;
+  const entity = viewer.scene.pick(endPosition)?.id;
+  if (!entity?.properties?.isPOI?.getValue()) { hideTooltip(); return; }
+  clearTimeout(hideTimer);
+  if (previewEntity === entity || pendingEntity === entity) return;
+  clearTimeout(showTimer);
+  pendingEntity = entity;
+  const anchor = {x:endPosition.x, y:endPosition.y};
+  showTimer = setTimeout(() => {
+    if (pendingEntity === entity) { pendingEntity = null; showTooltip(entity, anchor); }
+  }, 180);
 }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
-
-// 2) KEEP IT OPEN WHEN YOU’RE ON THE TOOLTIP
-tooltip.addEventListener('mouseenter', () => {
-  // nothing to do – prevents hideTooltip from firing
-});
-
-// 3) HIDE WHEN LEAVING TOOLTIP
-tooltip.addEventListener('mouseleave', () => {
-  hideTooltip();
-});
-
-// 4) ONLY TITLE IS CLICKABLE
-tooltip.addEventListener('click', (e) => {
-  if (e.target.tagName === 'H4' && currentId) {
-    const ent = viewer.entities.getById(currentId);
-    showEntityInfo(ent);
-    hideTooltip();
-  }
-});
+viewer.scene.canvas.addEventListener("pointerleave", () => hideTooltip());
+tooltip.addEventListener("pointerenter", () => { clearTimeout(hideTimer); clearTimeout(showTimer); pendingEntity = null; });
+tooltip.addEventListener("pointerleave", () => hideTooltip());
+viewer.camera.moveStart.addEventListener(() => hideTooltip(true));
+viewer.scene.canvas.addEventListener("pointerdown", () => hideTooltip(true));
+window.addEventListener("resize", () => hideTooltip(true));
+window.addEventListener("keydown", event => { if (event.key === "Escape") hideTooltip(true); });
 
   </script>
 
