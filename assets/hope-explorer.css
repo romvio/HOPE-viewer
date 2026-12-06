@@ -152,3 +152,14 @@ body,#cesiumContainer{font-family:'MarsFont',sans-serif}
   .hope-layers{right:calc(var(--hope-right) + 47px)}
 }
 @supports not (backdrop-filter:blur(8px)){.hope-search,.hope-control{background:rgba(18,18,18,.78)!important}}
+
+/* MOLA terrain controls retain the dark editorial interface. */
+.hope-layers{max-height:calc(100vh - var(--hope-top) - 16px);max-height:calc(100dvh - var(--hope-top) - 16px);overflow-y:auto;overscroll-behavior:contain}
+.hope-terrain-controls .hope-action{font-size:12px;padding:8px 0}
+.hope-terrain-controls .hope-action:disabled{opacity:.5;cursor:progress}
+.hope-terrain-controls .hope-note{margin:8px 0 0}
+.hope-terrain-controls input[type=file][hidden]{display:none}
+.hope-elevation-legend{position:absolute;right:var(--hope-right);bottom:max(28px,env(safe-area-inset-bottom,0px));z-index:950;pointer-events:none}
+.hope-elevation-legend img{display:block;width:70px;max-height:45vh;object-fit:contain}
+.hope-elevation-legend[hidden]{display:none}
+@media(max-width:650px){.hope-elevation-legend img{width:50px;max-height:28vh}}
