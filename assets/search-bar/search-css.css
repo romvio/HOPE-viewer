@@ -1,6 +1,6 @@
     @font-face {
       font-family: 'MarsFont';
-      src: url('custom-fonts/Mont-ExtraLightDEMO.otf') format('truetype');
+      src: url('../../custom-fonts/Mont-ExtraLightDEMO.otf') format('truetype');
     }
 
 #search-container {

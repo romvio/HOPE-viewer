@@ -1,7 +1,7 @@
 /* assets/dropdown/dropdown.css */
 @font-face {
   font-family: 'MarsFont';
-  src: url('custom-fonts/CaviarDream.otf') format('truetype');
+  src: url('../../custom-fonts/Mont-ExtraLightDEMO.otf') format('truetype');
 }
 .dropbtn {
   background:#ffffffe9;
@@ -46,3 +46,17 @@
 
 .dropdown-content a:hover { background:#ddd; }
 .show { display:block; }
+
+.dropbtn{background:var(--atlas-paper,#faf8f3);color:var(--atlas-ink,#191a19);padding:11px 16px;border-radius:4px;font:400 15px 'MarsFont',sans-serif;box-shadow:0 3px 14px #23190f26}
+.dropbtn:hover,.dropbtn:focus{background:#eee9e0}
+.dropdown{bottom:max(24px,env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:1001}
+.dropdown-content{background:var(--atlas-paper,#faf8f3);min-width:220px;border-radius:4px;box-shadow:0 3px 14px #23190f26}
+.dropdown-content a{font:400 14px 'MarsFont',sans-serif;border-bottom:1px solid var(--atlas-rule,#d8d2c8)}
+.dropdown-content a:hover{background:#eee9e0;color:var(--atlas-accent,#a24a29)}
+
+/* Match the original translucent map tools. */
+.dropbtn{background:rgba(18,18,18,.53);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none;backdrop-filter:blur(8px)}
+.dropbtn:hover,.dropbtn:focus{background:rgba(18,18,18,.75)}
+.dropdown-content{background:#171716;border:1px solid rgba(255,255,255,.19)}
+.dropdown-content a{color:#f7f5f0;border-bottom-color:rgba(255,255,255,.19)}
+.dropdown-content a:hover{color:#edb291;background:rgba(255,255,255,.08)}
