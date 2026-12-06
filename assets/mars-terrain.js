@@ -144,6 +144,15 @@ export function initMarsTerrain({viewer,Cesium,marsEllipsoid}){
       viewer.terrainProvider=provider;
       setStatus(grid.name+" / "+scale+"x vertical scale"+(scale===1?"":" (exaggerated)"));
     }
+    // Prevent an exaggerated summit from overtaking a close camera.
+    if(scene.mode===Cesium.SceneMode.SCENE3D){
+      const camera=viewer.camera,position=camera.positionCartographic;
+      const floor=heightAt(Cesium.Math.toDegrees(position.longitude),Cesium.Math.toDegrees(position.latitude));
+      if(position.height<floor+2000){
+        camera.cancelFlight();
+        camera.setView({destination:Cesium.Cartesian3.fromRadians(position.longitude,position.latitude,floor+3000,marsEllipsoid),orientation:{heading:camera.heading,pitch:camera.pitch,roll:camera.roll}});
+      }
+    }
     rebuildShade();notify();
   }
   function installGrid(next){
