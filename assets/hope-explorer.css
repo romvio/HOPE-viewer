@@ -102,3 +102,53 @@ body,#cesiumContainer{font-family:'MarsFont',sans-serif}
 .hope-credit{font-family:'MarsFont',sans-serif}
 .hope-tab:focus-visible,.hope-action:focus-visible,.hope-control button:focus-visible,.hope-search button:focus-visible,#closeSheet:focus-visible{outline:2px solid var(--hope-accent);outline-offset:-2px}
 @media(max-width:650px){#infoSheet.sheet{width:100%;height:min(56dvh,520px)!important;bottom:0;max-height:none;border-radius:8px 8px 0 0}#infoSheet.sheet--expanded{height:min(86dvh,800px)!important}#sheetContent{flex:1;min-height:0;max-height:none}.hope-hero img{height:150px;aspect-ratio:auto}.hope-hero figcaption{padding:8px 20px 0}.hope-detail{padding:20px}.hope-detail h2{font-size:31px}.hope-tabs{margin:0 0 16px;padding:0}}
+
+/* Dark editorial edition and compact, translucent map chrome. */
+:root {
+  --hope-ink:#f7f5f0;
+  --hope-muted:#c7c4be;
+  --hope-accent:#edb291;
+  --hope-line:rgba(255,255,255,.19);
+  --hope-paper:#171716;
+  --hope-chrome:rgba(18,18,18,.53);
+  --hope-shadow:0 3px 14px rgba(0,0,0,.24);
+  --hope-search-width:min(280px,calc(100vw - 72px));
+}
+#search-container{width:var(--hope-search-width)!important}
+.hope-search{height:36px;border:1px solid rgba(255,255,255,.35);background:var(--hope-chrome)!important;box-shadow:none;border-radius:4px!important;backdrop-filter:blur(8px)}
+.hope-search button,.hope-control button{width:34px;height:34px;background:transparent;color:var(--hope-ink)}
+.hope-search button:hover,.hope-control button:hover,.hope-control button[aria-expanded=true]{background:rgba(255,255,255,.12);color:#fff}
+.hope-search svg,.hope-control svg{width:18px;height:18px;stroke-width:1.6}
+#searchInput{height:34px!important;background:transparent!important;color:var(--hope-ink)!important;font:400 16px 'MarsFont',sans-serif!important;padding:0 2px!important}
+#searchInput::placeholder{color:#e4e0d9;opacity:1}
+#searchInput::-webkit-search-cancel-button,#searchInput::-webkit-search-decoration{-webkit-appearance:none;display:none}
+#searchResults{background:rgba(20,20,20,.96)!important;color:var(--hope-ink);border:1px solid var(--hope-line)}
+#searchResults .search-item{background:transparent;color:var(--hope-ink);border-bottom-color:var(--hope-line)}
+#searchResults .search-item:hover,#searchResults .search-item[aria-selected=true]{background:rgba(255,255,255,.09);color:#fff}
+#searchResults .search-item small,#searchResults .no-result{color:var(--hope-muted)}
+.hope-controls{gap:7px}
+.hope-control{background:var(--hope-chrome)!important;box-shadow:none;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px)}
+.hope-control button+button{border-top-color:var(--hope-line)}
+.hope-layers{right:calc(var(--hope-right) + 43px);background:rgba(22,22,22,.95)!important;color:var(--hope-ink);border:1px solid var(--hope-line);backdrop-filter:blur(10px);color-scheme:dark}
+.hope-layers select{background:#242423;color:var(--hope-ink);border-color:var(--hope-line)}
+.hope-layers option{background:#242423;color:#fff}
+#infoSheet.sheet{top:calc(var(--hope-top) + 46px);max-height:calc(100% - var(--hope-top) - 66px);background:var(--hope-paper);color:var(--hope-ink);color-scheme:dark}
+#closeSheet{background:rgba(15,15,15,.7);color:white;box-shadow:none;backdrop-filter:blur(5px)}
+#closeSheet svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.hope-hero{background:#171716}
+.hope-hero img{background:#171716}
+.hope-hero figcaption{background:var(--hope-paper);color:var(--hope-muted)}
+.hope-detail h2,.hope-body,.hope-body h3,.hope-fact strong{color:var(--hope-ink)}
+.hope-kicker,.hope-tab[aria-selected=true],.hope-action{color:var(--hope-accent)}
+.hope-tab,.hope-coords,.hope-fact small,.hope-note,.hope-status{color:var(--hope-muted)}
+.hope-action:hover{color:#fff}
+#sheetContent{scrollbar-color:#777 #171716}
+@media(max-width:650px){
+  :root{--hope-search-width:min(280px,calc(100vw - 68px))}
+  .hope-search{height:40px}
+  .hope-search button,.hope-control button{width:38px;height:38px}
+  #searchInput{height:38px!important}
+  #infoSheet.sheet{top:auto;bottom:0;max-height:none}
+  .hope-layers{right:calc(var(--hope-right) + 47px)}
+}
+@supports not (backdrop-filter:blur(8px)){.hope-search,.hope-control{background:rgba(18,18,18,.78)!important}}
