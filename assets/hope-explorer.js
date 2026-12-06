@@ -23,10 +23,10 @@ const sites=new Map(marsLabels.map(s=>[s.name,s]));
 const missionSource=new Cesium.CustomDataSource("Rover landing sites"),routeSource=new Cesium.CustomDataSource("Mission traverses");
 viewer.dataSources.add(missionSource);viewer.dataSources.add(routeSource);
 let active=null,selected=-1,rows=[],routeCount=0;
-function category(name){const n=clean(name);return science.find(s=>s.match.test(n))?.kind || (/crater/i.test(n)?"Impact crater":/mons|tholus|patera/i.test(n)?"Volcanic feature":/vallis|valles|chasma/i.test(n)?"Valley / canyon":/quadrangle/i.test(n)?"Quadrangle":"Martian landmark")}
+function category(name){const n=clean(name);return science.find(s=>s.match.test(n))?.kind || (/crater/i.test(n)?"Impact crater":/mons|tholus|patera/i.test(n)?"Volcanic feature":/vallis|valles|chasma/i.test(n)?"Valley / canyon":/fossae/i.test(n)?"Tectonic troughs":/quadrangle/i.test(n)?"Quadrangle":"Martian landmark")}
 function coord(n,p,nm){return Math.abs(n).toFixed(3)+"° "+(n>=0?p:nm)}
 function missionLinks(m){return '<a class="hope-action" href="'+escape(m.source)+'" target="_blank" rel="noopener">NASA mission overview ↗</a>'+(m.map?'<a class="hope-action" href="'+escape(m.map)+'" target="_blank" rel="noopener">Official rover traverse map ↗</a>':'')+(m.gallery?'<a class="hope-action" href="'+escape(m.gallery)+'" target="_blank" rel="noopener">Mission image gallery ↗</a>':'')}
-function factGrid(facts){return '<div class="hope-facts">'+facts.map(([k,v])=>'<div class="hope-fact"><small>'+escape(k)+'</small><strong>'+escape(v)+'</strong></div>').join("")+'</div>'}
+function factGrid(facts){if(!facts.length)return '';return '<div class="hope-facts">'+facts.map(([k,v])=>'<div class="hope-fact"><small>'+escape(k)+'</small><strong>'+escape(v)+'</strong></div>').join("")+'</div>'}
 function hideSheet(){sheet.classList.remove("sheet--visible","sheet--expanded");sheet.setAttribute("aria-hidden","true");active=null}
 function render(tab="overview"){
 if(!active)return;
@@ -35,7 +35,7 @@ const extra=mission?null:science.find(s=>s.match.test(name));
 const related=mission?[mission]:missions.filter(m=>Math.hypot(m.lat-lat,((m.lon-lon+540)%360)-180)<6);
 let image=site?.img||"";
 let body="";
-if(tab==="overview"){body=factGrid(mission?[["Landing",mission.landed],["Site",mission.site]]:extra?.facts||[["Category",category(name)],["Dataset","Mars Atlas"]])+'<p>'+escape(mission?mission.goal:site.blurb||"No additional description available.")+'</p>';}
+if(tab==="overview"){body=factGrid(mission?[["Landing",mission.landed],["Site",mission.site]]:extra?.facts||[])+'<p>'+escape(mission?mission.goal:site.blurb||"No additional description available.")+'</p>';}
 if(tab==="science"){body=mission?'<h3>Mission objective</h3><p>'+escape(mission.goal)+'</p>':extra?'<h3>Scientific significance</h3><p>'+escape(extra.why)+'</p><h3>Research question</h3><p>'+escape(extra.question)+'</p>':'<p>Detailed scientific interpretation is not yet catalogued for this location.</p>';body+='<h3>Coordinates</h3><p>Planetocentric map location: '+escape(coord(lat,"N","S")+", "+coord(lon,"E","W"))+'</p>';}
 if(tab==="missions"){body=related.length?related.map(m=>'<h3><span class="hope-route-key" style="background:'+m.color+'"></span>'+escape(m.name)+'</h3><p>'+escape(m.goal)+'</p>'+missionLinks(m)).join(""):'<p>No nearby rover landing site in the current catalogue.</p>';body+='<p class="hope-note">Landing markers represent landing locations, not live rover positions. Consult the official traverse map for the recorded route.</p>'}
 if(tab==="sources"){body=(mission?missionLinks(mission):'<h3>Primary atlas</h3><p>The Atlas of Mars, NYU Abu Dhabi Center for Space Science, based on Emirates Mars Mission observations.</p><a class="hope-action" href="https://www.emiratesmarsmission.ae/" target="_blank" rel="noopener">Emirates Mars Mission ↗</a>')+'<p class="hope-note">Coordinates and catalogue imagery come from the existing atlas dataset; mission links are external.</p>'}
@@ -52,7 +52,7 @@ active={site,mission};render();content.scrollTop=0;sheet.classList.remove("sheet
 viewer.flyTo(entity,{offset:new Cesium.HeadingPitchRange(0,-Math.PI/2,900000),duration:1.4});
 }
 for(const m of missions){
-const ent=missionSource.entities.add({id:"hope-mission-"+m.id,name:m.name,position:Cesium.Cartesian3.fromDegrees(m.lon,m.lat,0,marsEllipsoid),point:{pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{text:m.name+" • landing",font:"600 13px sans-serif",pixelOffset:new Cesium.Cartesian2(0,-16),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,12000000)}});
+const ent=missionSource.entities.add({id:"hope-mission-"+m.id,name:m.name,position:Cesium.Cartesian3.fromDegrees(m.lon,m.lat,0,marsEllipsoid),point:{pixelSize:9,color:Cesium.Color.fromCssColorString(m.color),outlineColor:Cesium.Color.BLACK,outlineWidth:2},label:{text:m.name+" • landing",font:"400 13px MarsFont",pixelOffset:new Cesium.Cartesian2(0,-16),fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,12000000)}});
 entityMap[m.name]=ent;
 }
 function clearSearch(){input.value="";results.replaceChildren();selected=-1;rows=[];input.setAttribute("aria-expanded","false")}
