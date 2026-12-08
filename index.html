@@ -212,8 +212,8 @@
   <div id="hoverTooltip" class="hoverTooltip"></div>
 
   <div id="search-container"><div class="hope-search"><button type="button" id="hopeMenu" title="Open navigation" aria-label="Open navigation" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 6h16M4 12h16M4 18h16'/></svg></button><input type="search" id="searchInput" placeholder="Search Mars..." autocomplete="off" role="combobox" aria-label="Search Mars" aria-controls="searchResults" aria-autocomplete="list" aria-expanded="false"><button type="button" id="hopeSearch" title="Search" aria-label="Search" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='10.5' cy='10.5' r='6.5'/><path d='m16 16 4 4'/></svg></button><button type="button" id="hopeClear" title="Clear search" aria-label="Clear search" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m6 6 12 12M18 6 6 18'/></svg></button></div><div id="searchResults" role="listbox" class="search-results"></div></div>
-<div class="hope-controls"><div class="hope-control"><button type="button" id="hopeHome" title="Reset view" aria-label="Reset view" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6'/></svg></button></div><div class="hope-control"><button type="button" id="hopePlus" title="Zoom in" aria-label="Zoom in" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button type="button" id="hopeMinus" title="Zoom out" aria-label="Zoom out" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button></div><div class="hope-control"><button type="button" id="hopeLayerButton" title="Map layers" aria-label="Map layers" aria-expanded="false" aria-controls="hopeLayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5'/></svg></button><button type="button" id="hopeMode" title="Toggle 2D / 3D" aria-label="Toggle 2D / 3D" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><ellipse cx='12' cy='12' rx='4' ry='9'/><path d='M3 12h18'/></svg></button></div></div>
-<section id="hopeLayers" class="hope-layers" hidden><h3>Map layers</h3><fieldset><legend>Base map</legend><label for="hopeBase">Imagery</label><select id="hopeBase"><option value="tiles">HOPE photographic map</option><option value="quadrangles">Quadrangles</option></select></fieldset><fieldset><legend>Scientific overlay</legend><label for="hopeOverlay">Overlay</label><select id="hopeOverlay"><option value="">None</option><option value="relief">Relief</option></select></fieldset><fieldset><legend>Exploration</legend><label><input id="hopeLabels" type="checkbox" checked>Place labels</label><label><input id="hopeMissions" type="checkbox" checked>Rover landing sites</label><label><input id="hopeRoutes" type="checkbox" checked>Recorded rover traverses</label><p class="hope-status" id="hopeRouteStatus" role="status">Checking route catalogue...</p></fieldset></section><div class="hope-credit">NYUAD / Emirates Mars Mission / Cesium</div>
+<div class="hope-controls"><div class="hope-control"><button type="button" id="hopeHome" title="Reset view" aria-label="Reset view" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6'/></svg></button></div><div class="hope-control"><button type="button" id="hopePlus" title="Zoom in" aria-label="Zoom in" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button type="button" id="hopeMinus" title="Zoom out" aria-label="Zoom out" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M5 12h14'/></svg></button></div><div class="hope-control"><button type="button" id="hopeLayerButton" title="Map layers" aria-label="Map layers" aria-expanded="false" aria-controls="hopeLayers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5'/></svg></button><button type="button" id="hopeMode" title="Toggle 2D / 3D" aria-label="Toggle 2D / 3D" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><ellipse cx='12' cy='12' rx='4' ry='9'/><path d='M3 12h18'/></svg></button><button type="button" id="hopeTilt" title="Toggle oblique terrain view" aria-label="Toggle oblique terrain view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 10 5l4 8 2-4 5 10H3Z"/><path d="m8 9 2 3 2-3"/></svg></button></div></div>
+<section id="hopeLayers" class="hope-layers" hidden><h3>Map layers</h3><fieldset><legend>Base map</legend><label for="hopeBase">Imagery</label><select id="hopeBase"><option value="tiles">HOPE photographic map</option><option value="quadrangles">Quadrangles</option></select></fieldset><fieldset><legend>Scientific overlay</legend><label for="hopeOverlay">Overlay</label><select id="hopeOverlay"><option value="">None</option><option value="relief">Elevation colours</option></select></fieldset><fieldset class="hope-terrain-controls"><legend>3D terrain / MOLA</legend><label for="hopeTerrainScale">Vertical scale</label><select id="hopeTerrainScale"><option value="0">Flat globe</option><option value="1">1x / actual scale</option><option value="2">2x</option><option value="4" selected>4x / exaggerated</option><option value="6">6x / exaggerated</option></select><label><input id="hopeTerrainShade" type="checkbox" checked>Terrain hillshade</label><p class="hope-status" id="hopeTerrainStatus" role="status">Loading local MOLA elevations...</p><button id="hopeFineTerrain" type="button" class="hope-action hope-route-action">Load finer MOLA (0.25 deg)</button><button id="hopeDemUpload" type="button" class="hope-action hope-route-action">Load DEM file</button><input id="hopeDemFile" type="file" accept=".img,.bin" hidden><a class="hope-action" href="https://pds-geosciences.wustl.edu/mgs/mgs-m-mola-5-megdr-l3-v1/mgsl_300x/meg004/megt90n000cb.img" target="_blank" rel="noopener">Download original MOLA DEM</a><p class="hope-note">Topographic heights relative to the Martian areoid, displayed on the original HOPE sphere.</p></fieldset><fieldset><legend>Exploration</legend><label><input id="hopeLabels" type="checkbox" checked>Place labels</label><label><input id="hopeMissions" type="checkbox" checked>Rover landing sites</label><label><input id="hopeRoutes" type="checkbox" checked>Recorded rover traverses</label><p class="hope-status" id="hopeRouteStatus" role="status">Checking route catalogue...</p></fieldset></section><div id="hopeElevationLegend" class="hope-elevation-legend" hidden><img src="./assets/gradient.png" alt="Mars elevation colour legend"></div><div class="hope-credit">NYUAD / EMM / MOLA NASA-PDS / Cesium</div>
 <div id="cesiumContainer"></div>
   <span onclick="openNav()" class="menu-btn">&#9776;</span>
 
@@ -257,6 +257,7 @@
     import { showLoader } from './assets/loader/loader.js';
     window.showLoader = showLoader;
     import { initHopeExplorer } from "./assets/hope-explorer.js";
+    import { initMarsTerrain } from "./assets/mars-terrain.js";
     import { marsLabels_2 as marsLabels } from './assets/marsLabels_2.js';
     // External Mars imagery does not require a Cesium ion access token.
     const marsEllipsoid = new Cesium.Ellipsoid(3396190.0, 3396190.0, 3396190.0);
@@ -278,6 +279,8 @@
       shouldAnimate: true,
       automaticallyTrackDataSourceClocks: false,
       globe: new Cesium.Globe(marsEllipsoid),
+      terrainProvider: new Cesium.EllipsoidTerrainProvider({ellipsoid:marsEllipsoid}),
+      mapProjection: new Cesium.GeographicProjection(marsEllipsoid),
       sceneMode: Cesium.SceneMode.SCENE3D
     });
     viewer.scene.skyAtmosphere.show = false;  // disables the blue glow
@@ -286,12 +289,12 @@
     viewer.scene.fog.enabled = false;                // Distance fog (white fade)
     viewer._cesiumWidget._creditContainer.style.display = "none";
     viewer.scene.globe.depthTestAgainstTerrain = false;
-    viewer.resolutionScale = window.devicePixelRatio; 
+    viewer.resolutionScale = 1.0; 
     viewer.scene.postProcessStages.fxaa.enabled = false;
 
     const controller = viewer.scene.screenSpaceCameraController;
     controller.maximumZoomDistance = 20_000_000.0;
-    controller.minimumZoomDistance = 250_000.0;
+    controller.minimumZoomDistance = 3_000.0;
 
     
     //const testOverlay = new Cesium.SingleTileImageryProvider({
@@ -304,7 +307,7 @@
       url: "https://pub-a37b0d1a11e34f5781e5abc040e1eef8.r2.dev/left-tiles/{z}/{x}/{y}.png",
       credit: '© EMM / R2',
       crossOrigin: 'anonymous',
-      tilingScheme: new Cesium.GeographicTilingScheme(),
+      tilingScheme: new Cesium.GeographicTilingScheme({ellipsoid:marsEllipsoid}),
       rectangle: Cesium.Rectangle.fromDegrees(-180, -90,   0, 90),
       maximumLevel: 7
     });
@@ -314,7 +317,7 @@
       url: 'https://pub-a37b0d1a11e34f5781e5abc040e1eef8.r2.dev/right-tiles/{z}/{x}/{y}.png',
       credit: '© EMM / R2',
       crossOrigin: 'anonymous',
-      tilingScheme: new Cesium.GeographicTilingScheme(),
+      tilingScheme: new Cesium.GeographicTilingScheme({ellipsoid:marsEllipsoid}),
       rectangle: Cesium.Rectangle.fromDegrees(0, -90, 180, 90),
       maximumLevel: 7
     });
@@ -331,12 +334,9 @@
       )
     });
 
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(-135, 18, 200000),  // Olympus Mons
-        orientation: {
-          heading: Cesium.Math.toRadians(0),
-          roll: 0.0,
-        },
+      viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(-134.5,18.65,15000,marsEllipsoid),1),{
+        offset:new Cesium.HeadingPitchRange(0,Cesium.Math.toRadians(-42),780000),
+        duration:1.6
       });
     
     // Enable gentle auto-rotation
@@ -402,7 +402,7 @@
           outlineWidth: outlineCfg.width,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          heightReference: Cesium.HeightReference.none,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
           scaleByDistance: labelScale,
           translucencyByDistance: translucency
         },
@@ -452,7 +452,7 @@
       url: "https://pub-22a871f3a56343629903bf2e2eae5798.r2.dev/left-tiles/{z}/{x}/{y}.png",
       credit: '© EMM / R2',
       crossOrigin: 'anonymous',
-      tilingScheme: new Cesium.GeographicTilingScheme(),
+      tilingScheme: new Cesium.GeographicTilingScheme({ellipsoid:marsEllipsoid}),
       rectangle: Cesium.Rectangle.fromDegrees(-180, -90,   0, 90),
       maximumLevel: 5
     });
@@ -460,7 +460,7 @@
       url: "https://pub-22a871f3a56343629903bf2e2eae5798.r2.dev/right-tiles/{z}/{x}/{y}.png",
       credit: '© EMM / R2',
       crossOrigin: 'anonymous',
-      tilingScheme: new Cesium.GeographicTilingScheme(),
+      tilingScheme: new Cesium.GeographicTilingScheme({ellipsoid:marsEllipsoid}),
       rectangle: Cesium.Rectangle.fromDegrees(0, -90, 180, 90),
       maximumLevel: 5
     });
@@ -487,12 +487,14 @@
       if (overlayLayer) {
        viewer.imageryLayers.raiseToTop(overlayLayer);
       }
+      terrain.raiseShade();
     }
     window.switchImagery = switchImagery;
 
 /*--------------------------------OVERLAYS------------------------------------------------*/
     let overlayLayer = null;
     function toggleOverlay(type) {
+      document.getElementById("hopeElevationLegend").hidden=type!=="relief";
       
       // Remove previous overlay if any
       if (overlayLayer) {
@@ -517,14 +519,19 @@
           }),
           topIndex
         );
-        overlayLayer.alpha = 0.4; // ← This controls the blend
+        overlayLayer.alpha = type==="relief"?0.70:0.4; // ← This controls the blend
           if (overlayLayer) {
             viewer.imageryLayers.raiseToTop(overlayLayer);
           }
       }
+      terrain.raiseShade();
     }
         
-const {showEntityInfo,hideSheet}=initHopeExplorer({viewer,Cesium,marsEllipsoid,marsLabels,entityMap,switchImagery,toggleOverlay});
+const terrain=initMarsTerrain({viewer,Cesium,marsEllipsoid});
+const {showEntityInfo,hideSheet}=initHopeExplorer({viewer,Cesium,marsEllipsoid,marsLabels,entityMap,switchImagery,toggleOverlay,terrain});
+if(new URLSearchParams(location.search).get("view")==="relief"){
+  const select=document.getElementById("hopeOverlay");select.value="relief";toggleOverlay("relief");
+}
 
 /* Editorial landmark hover preview */
 const tooltip = document.getElementById("hoverTooltip");
