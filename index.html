@@ -393,7 +393,7 @@
       const ent = viewer.entities.add({
         id: site.name,
         name: site.name,
-        position: Cesium.Cartesian3.fromDegrees(site.lon, site.lat,0,marsEllipsoid),
+        position: Cesium.Cartesian3.fromDegrees(site.lon, site.lat, 5000, marsEllipsoid),
         label: {
           text: site.name.normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
           font: font,
@@ -402,7 +402,7 @@
           outlineWidth: outlineCfg.width,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND,
           scaleByDistance: labelScale,
           translucencyByDistance: translucency
         },
